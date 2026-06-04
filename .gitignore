@@ -1,0 +1,6 @@
+# personal conversation data + generated index
+*.md
+!README.md
+_search_index.json
+*assets/
+.DS_Store
