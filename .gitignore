@@ -1,6 +1,7 @@
 # personal conversation data + generated index
 *.md
 !README.md
+!CLAUDE.md
 _search_index.json
 *assets/
 .DS_Store
