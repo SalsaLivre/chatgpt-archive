@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChatGPT Archive</title>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 :root{
   --sb-w:370px;--acc:#10a37f;
   --sb-bg:#161616;--sb-bdr:#272727;--sb-hov:#1f1f1f;--sb-sel:#163028;
@@ -100,7 +101,7 @@ h1{font-size:13.5px;font-weight:700;color:#fff;letter-spacing:.02em;margin-botto
   </div>
   <main id="detail">
     <div id="ph">← Select a conversation</div>
-    <div id="dc" style="display:none"></div>
+    <div id="dc" hidden></div>
   </main>
 </div>
 <script>
@@ -132,8 +133,8 @@ function tagConv(c){
 async function init(){
   const r=await fetch('_search_index.json');
   DB=await r.json();
-  DB.forEach(c=>{c._tl=c.text.toLowerCase();c._nl=c.title.toLowerCase();tagConv(c);});
-  const tm=DB.reduce((s,c)=>s+c.msg,0);
+  DB.forEach(c=>{c._tl=(c.text||'').toLowerCase();c._nl=(c.title||'').toLowerCase();tagConv(c);});
+  const tm=DB.reduce((s,c)=>s+(c.msg||0),0);
   Stats.textContent=DB.length.toLocaleString()+' conversations \u00b7 '+tm.toLocaleString()+' messages';
   buildCatBar();
   renderList();
@@ -152,10 +153,10 @@ function buildCatBar(){
   bar.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{
     activeCat=(b.classList.contains('on'))?null:b.dataset.c;
     bar.querySelectorAll('.cat').forEach(x=>x.classList.toggle('on',x.dataset.c===activeCat));
-    el('allcat').classList.toggle('on',!activeCat);
+    {const _a=el('allcat');if(_a)_a.classList.toggle('on',!activeCat);}
     renderList();
   }));
-  el('allcat').addEventListener('click',()=>{
+  if(el('allcat'))el('allcat').addEventListener('click',()=>{
     activeCat=null;
     bar.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));
     el('allcat').classList.add('on');
@@ -241,7 +242,7 @@ async function deleteConv(c,li){
     const r=await fetch(encodeURIComponent(c.file),{method:'DELETE'});
     if(!r.ok) throw new Error('HTTP '+r.status+(r.status===405?' \u2014 restart with serve.py':''));
     DB=DB.filter(x=>x.file!==c.file);
-    if(af===c.file){af=null;Ph.hidden=false;Dc.hidden=true;Dc.innerHTML='';}
+    if(af===c.file){af=null;Ph.style.display='flex';Dc.style.display='none';Dc.innerHTML='';}
     li.style.cssText='opacity:0;transition:opacity .15s';
     setTimeout(()=>renderList(),160);
   }catch(e){
@@ -255,7 +256,7 @@ async function deleteConv(c,li){
 async function openConv(c){
   af=c.file;
   document.querySelectorAll('.ci').forEach(li=>li.classList.toggle('on',li.dataset.file===af));
-  Ph.style.display="none";Dc.style.display="block";
+  Ph.style.display='none';Dc.hidden=false;Dc.style.display='block';
   Dc.innerHTML='<p style="color:#888;padding:16px 0">Loading\u2026</p>';
   let raw;
   try{
@@ -320,7 +321,10 @@ function esc(s){
 }
 function resc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 
-init().catch(e=>{Stats.textContent='Load error: '+String(e);});
+fetch('_search_index.json')
+  .then(r=>r.json())
+  .then(data=>{DB=data;DB.forEach(c=>{c._tl=(c.text||'').toLowerCase();c._nl=(c.title||'').toLowerCase();tagConv(c);});const tm=DB.reduce((s,c)=>s+(c.msg||0),0);Stats.textContent=DB.length.toLocaleString()+' conversations · '+tm.toLocaleString()+' messages';buildCatBar();renderList();})
+  .catch(e=>{Stats.textContent='Error: '+String(e);console.error(e);});
 </script>
 </body>
 </html>

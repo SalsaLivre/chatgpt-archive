@@ -55,8 +55,8 @@ def _drop_from_index(deleted):
             json.dumps(data, ensure_ascii=False, separators=(',', ':')),
             encoding='utf-8'
         )
-    except Exception:
-        pass  # best-effort
+    except Exception as e:
+        print(f"Index update failed: {e}")
 
 
 if __name__ == '__main__':
