@@ -3,7 +3,7 @@
 import json, re, sys
 from pathlib import Path
 
-ARCHIVE = Path.home() / "openclaw" / "apps" / "chatgpt-archive"
+ARCHIVE = Path(__file__).resolve().parent
 
 def parse_md(fp):
     try:

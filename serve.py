@@ -8,7 +8,7 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 PORT  = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-ARCHIVE = Path.home() / "openclaw" / "apps" / "chatgpt-archive"
+ARCHIVE = Path(__file__).resolve().parent
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
