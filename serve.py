@@ -29,13 +29,16 @@ class Handler(SimpleHTTPRequestHandler):
                 and os.sep not in name
                 and target.parent == ARCHIVE.resolve())
         if safe:
-            if target.is_file():
+            # Idempotent delete: a file that's already gone means the delete
+            # already happened (e.g. a browser tab left open across a rebuild or
+            # an earlier delete). Report success either way and make sure the
+            # index no longer lists it, rather than 404-ing a stale row.
+            existed = target.is_file()
+            if existed:
                 target.unlink()
-                _drop_from_index(name)
-                print(f"  deleted: {name}")
-                self._reply(200, b'deleted')
-                return
-            self._reply(404, b'not found')
+            _drop_from_index(name)
+            print(f"  {'deleted' if existed else 'already gone'}: {name}")
+            self._reply(200, b'deleted' if existed else b'already gone')
         else:
             self._reply(403, b'forbidden')
 
